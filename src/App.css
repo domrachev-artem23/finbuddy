@@ -32,7 +32,7 @@ th,td{padding:10px 8px;border-bottom:1px solid #edf2ef}tr:hover td{background:#f
 .cat-icon{display:inline-grid;place-items:center;border-radius:10px;flex:none}
 .sum{white-space:nowrap}.sum.income{color:#16a34a;font-weight:600}.badge{padding:5px 12px;border-radius:8px;font-size:13px}
 .badge.expense{background:#fee2e2;color:#b91c1c}.badge.income{background:#dcfce7;color:#15803d}
-.kebab{background:none;border:0;cursor:pointer;color:#6b7f75;border-radius:8px;padding:4px}.kebab:hover{background:#fee2e2;color:#b91c1c}
+.delete-transaction{background:none;border:0;cursor:pointer;color:#6b7f75;border-radius:8px;padding:4px}.delete-transaction:hover{background:#fee2e2;color:#b91c1c}
 .chart{display:flex;flex-direction:column;align-items:center;gap:12px}.chart circle{transition:stroke-width .15s;cursor:pointer}
 .c-main{font-weight:700;font-size:16px;fill:#14231d}.c-sub{font-size:11px;fill:#6b7f75}
 .legend{list-style:none;padding:0;margin:0;width:100%}.legend li{display:flex;align-items:center;padding:6px 8px;border-radius:8px}
