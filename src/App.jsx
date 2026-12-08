@@ -7,10 +7,23 @@ import ExpensesChart from './components/ExpensesChart.jsx';
 import BudgetPanel from './components/BudgetPanel.jsx';
 import CatIcon from './components/CatIcon.jsx';
 import Avatar from './components/Avatar.jsx';
-import { Wallet, MinusCircle, CircleDollarSign, PiggyBank, ArrowUp, Bell, ChevronDown, MoreVertical } from 'lucide-react';
+import { Wallet, MinusCircle, CircleDollarSign, PiggyBank, ArrowUp, Bell, ChevronDown, Trash2 } from 'lucide-react';
 import { NAV, TAB_CATEGORIES, CATEGORIES, money, initialTransactions } from './data.js';
 
 const ALL = 'Все транзакции';
+const typeIcons = {
+  income: { Icon: Wallet, color: '#22c55e' },
+  expense: { Icon: MinusCircle, color: '#ef4444' },
+};
+
+function DescriptionIcon({ type }) {
+  const { Icon, color } = typeIcons[type];
+  return (
+    <span className="cat-icon" style={{ width: 32, height: 32, background: color + '22', color }} aria-hidden="true">
+      <Icon size={17} />
+    </span>
+  );
+}
 
 export default function App() {
   const [transactions, setTransactions] = useState(initialTransactions);
@@ -38,6 +51,10 @@ export default function App() {
   const spent = {};
   base.filter((t) => t.type === 'expense').forEach((t) => { spent[t.category] = (spent[t.category] || 0) + t.amount; });
   const toggle = (id) => setSelected((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
+  const deleteTransaction = (id) => {
+    setTransactions((rows) => rows.filter((row) => row.id !== id));
+    setSelected((ids) => ids.filter((selectedId) => selectedId !== id));
+  };
   const chartData = Object.keys(CATEGORIES).map((name) => ({
     name, value: base.filter((t) => t.type === 'expense' && t.category === name).reduce((s, t) => s + t.amount, 0),
   })).filter((d) => d.value > 0);
@@ -45,7 +62,8 @@ export default function App() {
   useEffect(() => { document.title = `FinBuddy · баланс ${money(income - expense)}`; }, [income, expense]);
 
   const stats = [
-    ['Доходы', money(income), '+12%', Wallet, '#22c55e'], ['Расходы', money(expense), '+8%', MinusCircle, '#ef4444'],
+    ['Доходы', money(income), '+12%', typeIcons.income.Icon, typeIcons.income.color],
+    ['Расходы', money(expense), '+8%', typeIcons.expense.Icon, typeIcons.expense.color],
     ['Баланс', money(income - expense), '+15%', CircleDollarSign, '#0ea5e9'], ['Накопления', money(120000), '+10%', PiggyBank, '#8b5cf6'],
   ];
   const monthLabel = month ? new Date(month + '-01').toLocaleDateString('ru-RU', { month: 'long', year: 'numeric' }) : '';
@@ -90,11 +108,11 @@ export default function App() {
                       <tr key={t.id} className={selected.includes(t.id) ? 'sel' : ''}>
                         <td><input type="checkbox" checked={selected.includes(t.id)} onChange={() => toggle(t.id)} /></td>
                         <td className="date">{new Date(t.date).toLocaleDateString('ru-RU', { day: '2-digit', month: 'short', year: 'numeric' })}</td>
-                        <td><span className="who"><CatIcon category={t.category} size={32} />{t.title}</span></td>
+                        <td><span className="who"><DescriptionIcon type={t.type} />{t.title}</span></td>
                         <td><span className="who"><CatIcon category={t.category} size={32} />{t.category}</span></td>
                         <td className={'sum ' + t.type}>{t.type === 'income' ? '+ ' : '- '}{money(t.amount)}</td>
                         <td><span className={'badge ' + t.type}>{t.type === 'income' ? 'Доход' : 'Расход'}</span></td>
-                        <td><button className="kebab" title="Удалить транзакцию" onClick={() => setTransactions(transactions.filter((x) => x.id !== t.id))}><MoreVertical size={18} /></button></td>
+                        <td><button className="delete-transaction" title="Удалить транзакцию" aria-label={`Удалить транзакцию «${t.title}»`} onClick={() => deleteTransaction(t.id)}><Trash2 size={18} aria-hidden="true" /></button></td>
                       </tr>
                     ))}
                   </tbody>
